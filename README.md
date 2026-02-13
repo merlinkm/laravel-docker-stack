@@ -1,59 +1,243 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🚀 Laravel Docker Setup (Without Sail)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 📌 Project Overview
 
-## About Laravel
+This project runs Laravel inside Docker using:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.2 (FPM)
+- Nginx
+- MySQL 8
+- Docker Compose
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+No Laravel Sail is used. Everything is manually configured.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 🛠 Requirements
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Make sure the following are installed:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Docker
+- Docker Compose (v2+)
 
-## Laravel Sponsors
+Check versions:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+docker --version
+docker compose version
+```
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 📂 Docker Structure
 
-## Contributing
+```
+docker/
+ ├── nginx/
+ │     └── default.conf
+ └── php/
+       └── Dockerfile
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+docker-compose.yml
+```
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 🚀 How To Run The Project
 
-## Security Vulnerabilities
+### 1️⃣ Clone Repository
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+git clone <your-repository-url>
+cd <project-folder>
+```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 2️⃣ Build & Start Containers
+
+```bash
+docker compose up -d --build
+```
+
+Check running containers:
+
+```bash
+docker ps
+```
+
+You should see:
+
+- laravel_app  
+- laravel_nginx  
+- laravel_mysql  
+
+---
+
+### 3️⃣ Install Laravel Dependencies
+
+Run inside container:
+
+```bash
+docker compose exec app composer install
+```
+
+---
+
+### 4️⃣ Setup Environment File
+
+If `.env` does not exist:
+
+```bash
+cp .env.example .env
+```
+
+Update database configuration inside `.env`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=root
+DB_PASSWORD=root
+```
+
+<b>Important:</b>  
+Do NOT use <code>localhost</code> as <code>DB_HOST</code>.  
+Use <code>mysql</code> (Docker service name).
+
+---
+
+### 5️⃣ Generate Application Key
+
+```bash
+docker compose exec app php artisan key:generate
+```
+
+---
+
+### 6️⃣ Run Database Migrations
+
+```bash
+docker compose exec app php artisan migrate
+```
+
+---
+
+## 🌐 Access The Application
+
+Open in browser:
+
+```
+http://localhost:8000
+```
+
+---
+
+## 🧰 Useful Commands
+
+### Enter Container Shell
+
+```bash
+docker compose exec app bash
+```
+
+Inside container you can run:
+
+```bash
+php artisan make:model Product -mcr
+php artisan migrate
+```
+
+---
+
+### Create Controller
+
+```bash
+docker compose exec app php artisan make:controller UserController
+```
+
+---
+
+### Create Model + Migration + Controller
+
+```bash
+docker compose exec app php artisan make:model Product -mcr
+```
+
+---
+
+### View Logs
+
+```bash
+docker compose logs
+```
+
+Specific service:
+
+```bash
+docker compose logs app
+docker compose logs nginx
+docker compose logs mysql
+```
+
+---
+
+### Stop Containers
+
+```bash
+docker compose down
+```
+
+---
+
+### Stop & Remove Database Volume (Reset Database)
+
+```bash
+docker compose down -v
+```
+
+<b>Warning:</b> This deletes all database data.
+
+---
+
+## ⚠️ Common Mistakes
+
+- Using <code>localhost</code> as DB_HOST
+- Running <code>php artisan</code> outside container
+- Forgetting <code>composer install</code>
+- Not rebuilding after changing Dockerfile
+
+---
+
+## 🔄 Rebuild Containers
+
+If you modify Dockerfile:
+
+```bash
+docker compose down
+docker compose up -d --build
+```
+
+---
+
+## 📌 Notes
+
+- All Laravel commands must run inside the container.
+- Do not mix host PHP with container PHP.
+- Database runs inside Docker.
+- Use service names for internal communication.
+
+---
+
+## 👨‍💻 Development Workflow
+
+1. Start containers  
+2. Enter container  
+3. Run artisan commands  
+4. Develop normally  
+5. Commit code  
+
+---
+
